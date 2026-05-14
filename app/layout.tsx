@@ -18,13 +18,17 @@ const body = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fitnity.app"),
+
   title: {
     default: `${APP_NAME} | Premium Fitness OS`,
     template: `%s | ${APP_NAME}`,
   },
+
   description:
     "A production-ready fitness platform for workouts, nutrition, streaks, community, AI coaching, and measurable progress.",
+
   applicationName: APP_NAME,
+
   keywords: [
     "fitness tracker",
     "workout planner",
@@ -33,11 +37,17 @@ export const metadata: Metadata = {
     "wellness progress",
     "gamified fitness",
   ],
+
+  verification: {
+    google: "_khpVFQyRuRHmicnyS07ANBP39hqxZPe1P_ZZKtfKLI",
+  },
+
   openGraph: {
     title: `${APP_NAME} | Premium Fitness OS`,
     description: APP_TAGLINE,
     type: "website",
   },
+
   twitter: {
     card: "summary_large_image",
     title: `${APP_NAME} | Premium Fitness OS`,
