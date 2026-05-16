@@ -1,7 +1,5 @@
 import "dotenv/config";
 
-import { createPrismaAdapter } from "../lib/prisma-adapter";
-
 import { hash } from "bcryptjs";
 import { addDays, startOfDay, subDays } from "date-fns";
 
@@ -19,9 +17,7 @@ import {
   ThemeMode,
 } from "@prisma/client";
 
-const prisma = new PrismaClient({
-  adapter: createPrismaAdapter(),
-});
+const prisma = new PrismaClient();
 
 function artwork(title: string, subtitle: string, accent: string) {
   const svg = `
@@ -42,33 +38,31 @@ function artwork(title: string, subtitle: string, accent: string) {
 }
 
 async function clearDatabase() {
-  await prisma.$transaction([
-    prisma.passwordResetToken.deleteMany(),
-    prisma.notification.deleteMany(),
-    prisma.userMissionProgress.deleteMany(),
-    prisma.dailyMission.deleteMany(),
-    prisma.userAchievement.deleteMany(),
-    prisma.achievement.deleteMany(),
-    prisma.challengeEntry.deleteMany(),
-    prisma.challenge.deleteMany(),
-    prisma.like.deleteMany(),
-    prisma.comment.deleteMany(),
-    prisma.post.deleteMany(),
-    prisma.follow.deleteMany(),
-    prisma.transformationPhoto.deleteMany(),
-    prisma.progressEntry.deleteMany(),
-    prisma.dailyMetric.deleteMany(),
-    prisma.mealPlan.deleteMany(),
-    prisma.nutritionEntry.deleteMany(),
-    prisma.activityLog.deleteMany(),
-    prisma.favoriteWorkout.deleteMany(),
-    prisma.workoutRoutineItem.deleteMany(),
-    prisma.workoutRoutine.deleteMany(),
-    prisma.exercise.deleteMany(),
-    prisma.userSettings.deleteMany(),
-    prisma.streak.deleteMany(),
-    prisma.user.deleteMany(),
-  ]);
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.userMissionProgress.deleteMany();
+  await prisma.dailyMission.deleteMany();
+  await prisma.userAchievement.deleteMany();
+  await prisma.achievement.deleteMany();
+  await prisma.challengeEntry.deleteMany();
+  await prisma.challenge.deleteMany();
+  await prisma.like.deleteMany();
+  await prisma.comment.deleteMany();
+  await prisma.post.deleteMany();
+  await prisma.follow.deleteMany();
+  await prisma.transformationPhoto.deleteMany();
+  await prisma.progressEntry.deleteMany();
+  await prisma.dailyMetric.deleteMany();
+  await prisma.mealPlan.deleteMany();
+  await prisma.nutritionEntry.deleteMany();
+  await prisma.activityLog.deleteMany();
+  await prisma.favoriteWorkout.deleteMany();
+  await prisma.workoutRoutineItem.deleteMany();
+  await prisma.workoutRoutine.deleteMany();
+  await prisma.exercise.deleteMany();
+  await prisma.userSettings.deleteMany();
+  await prisma.streak.deleteMany();
+  await prisma.user.deleteMany();
 }
 
 async function main() {

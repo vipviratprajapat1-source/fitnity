@@ -1,6 +1,6 @@
 # Fitnity
 
-Fitnity is a full-stack modern fitness platform built as a single Next.js App Router project. It ships with authentication, dashboard analytics, workouts, nutrition tracking, AI tools, gamification, social features, progress tracking, PWA support, offline caching, and realistic seeded data.
+Fitnity is a single-project Next.js fitness platform with authentication, analytics, workouts, nutrition tracking, AI tools, social features, progress tracking, PWA support, and seeded demo data. The app now uses Prisma with MongoDB Atlas so it deploys cleanly on Vercel with one `DATABASE_URL`.
 
 ## Stack
 
@@ -8,22 +8,21 @@ Fitnity is a full-stack modern fitness platform built as a single Next.js App Ro
 - TypeScript
 - Tailwind CSS 4
 - Framer Motion
-- Prisma
-- SQLite for local development
-- PostgreSQL-compatible schema path for production
-- NextAuth credentials auth
+- Prisma 6.19
+- MongoDB Atlas
+- NextAuth credentials auth with JWT sessions
 - Zustand
 - Recharts
 
-## What’s included
+## What's included
 
 - Landing page with hero, stats, testimonials, pricing, FAQ, and CTAs
 - Protected dashboard with calories, streaks, hydration, sleep, XP, charts, missions, and leaderboard
-- Workout system with exercise library, filters, videos, drag-and-drop builder, favorite routines, and workout logging
-- AI lab with workout generation, meal planning, chatbot guidance, and recommendation mode
-- Nutrition tracking with macros, meal plans, water logging, sleep logging, barcode field UI, and Indian food presets
-- Social layer with posts, likes, comments, follows, and profile pages
-- Challenges, XP, achievements, leaderboard, streaks, and mission rewards
+- Workout system with exercise library, filters, videos, drag-and-drop builder, favorites, and workout logging
+- AI lab with workout generation, meal planning, chatbot guidance, and recommendation flows
+- Nutrition tracking with macros, meal plans, water logging, sleep logging, barcode UI, and Indian food presets
+- Social feed with posts, likes, comments, follows, and profile pages
+- Challenges, XP, achievements, streaks, missions, and leaderboard rewards
 - Progress charts, measurements, transformation gallery, and share-card generation
 - Settings, onboarding, theme switching, browser notifications, install prompt, and offline page
 
@@ -35,15 +34,22 @@ Fitnity is a full-stack modern fitness platform built as a single Next.js App Ro
 npm install
 ```
 
-2. Start the app:
+2. Create `.env` from `.env.example` and set a real MongoDB Atlas connection string in `DATABASE_URL`.
+
+3. Push the Prisma schema and seed the app:
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
+4. Start the app:
 
 ```bash
 npm run dev
 ```
 
-3. Open [http://localhost:3000](http://localhost:3000)
-
-The repo already includes a seeded local SQLite database at `prisma/dev.db`, so the app is alive immediately after install.
+5. Open [http://localhost:3000](http://localhost:3000)
 
 Demo account:
 
@@ -52,13 +58,22 @@ Demo account:
 
 ## Environment
 
-Create `.env` from `.env.example` if you want to override defaults.
+Required:
+
+- `DATABASE_URL`
+- `NEXTAUTH_SECRET`
+- `NEXTAUTH_URL`
+
+Optional:
+
+- `OPENAI_API_KEY`
+- `OPENAI_MODEL`
 
 Important notes:
 
-- Local development works even without setting `NEXTAUTH_SECRET`; the app falls back to a safe local-only dev secret.
-- If `OPENAI_API_KEY` is missing, the AI features return high-quality local mock responses.
-- `DATABASE_URL` defaults cleanly to the local SQLite file workflow.
+- `DATABASE_URL` should point to MongoDB Atlas. Prisma's MongoDB connector relies on replica-set support for transactions, and Atlas provides that by default.
+- If `OPENAI_API_KEY` is missing, the AI features return local mock responses.
+- The app keeps NextAuth sessions in JWTs, so production auth does not depend on a SQL session table.
 
 ## Useful scripts
 
@@ -71,26 +86,7 @@ npm run db:seed
 npm run db:reset
 ```
 
-## Local database
-
-- Default schema: `prisma/schema.prisma`
-- Default database: `prisma/dev.db`
-- Seed script: `prisma/seed.ts`
-
-If you want to refresh the local demo data:
-
-```bash
-npm run db:reset
-```
-
-## PostgreSQL production path
-
-Prisma requires the schema provider to match the target database, so this repo includes a second production schema:
-
-- Local SQLite: `prisma/schema.prisma`
-- Production PostgreSQL: `prisma/schema.postgresql.prisma`
-
-The Prisma config supports switching schemas through `PRISMA_SCHEMA_PATH`.
+`npm run db:reset` re-pushes the current Prisma schema and reseeds the collections.
 
 ## Vercel deployment
 
@@ -103,33 +99,17 @@ The Prisma config supports switching schemas through `PRISMA_SCHEMA_PATH`.
 - `NEXTAUTH_URL`
 - `OPENAI_API_KEY` optional
 - `OPENAI_MODEL` optional
-- `PRISMA_SCHEMA_PATH=prisma/schema.postgresql.prisma`
 
-4. Set the build command to:
-
-```bash
-npm run build
-```
-
-5. Before first production traffic, sync the production schema with:
-
-```bash
-PRISMA_SCHEMA_PATH=prisma/schema.postgresql.prisma npx prisma db push
-```
-
-If you seed production intentionally, run:
-
-```bash
-PRISMA_SCHEMA_PATH=prisma/schema.postgresql.prisma npm run db:seed
-```
+4. Use `npm run build` as the build command.
+5. Before first production traffic, run `npx prisma db push` against the production database.
+6. If you want seeded demo content in production, run `npm run db:seed` intentionally after the schema is pushed.
 
 ## Netlify / Render / other hosts
 
 - Use the same environment variables
-- Point `DATABASE_URL` at PostgreSQL
-- Set `PRISMA_SCHEMA_PATH=prisma/schema.postgresql.prisma`
+- Point `DATABASE_URL` at MongoDB Atlas
 - Run `npm run build` as the build command
-- Run `npx prisma db push` with the same `PRISMA_SCHEMA_PATH` before serving traffic
+- Run `npx prisma db push` before serving production traffic
 
 ## Project structure
 
@@ -160,13 +140,12 @@ lib/
   gamification.ts
 prisma/
   schema.prisma
-  schema.postgresql.prisma
   seed.ts
 public/
 ```
 
 ## Notes
 
-- The app is intentionally a single project with Next.js handling both UI and server logic.
-- Social, nutrition, workout, challenge, and progress actions all mutate real Prisma-backed data.
+- The app is intentionally a single Next.js project with UI and server logic together.
+- Social, nutrition, workout, challenge, and progress actions all mutate real Prisma-backed MongoDB data.
 - Achievement share cards are generated at `/api/share/achievement/[slug]`.
